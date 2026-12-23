@@ -403,15 +403,16 @@ const SAMPLE={name:'一条工務店 GRAND SMART 実施図（2026/12/11）',modul
  roofHint:{roof:'kata',eaveS:0.72,eave:0.27,ext:'ht:white',floorSeries:'mq',floor1:'hm',floor2:'lw',sameFloor:false,door:'pw',ent:'snut',stair:'light',genkan:'eg',sash:'white'},
  site:{lot:[-6.92,-0.99,13.37,13.96],
   roads:[{name:'位置指定道路（幅4m）',rect:[-40,-5.39,80,4.4]},{name:'市道 城東町西千代田線',rect:[-14,-40,7.08,80]}],
-  areas:[{kind:'concrete',rect:[-6.92,-0.99,6.72,10.6]},{kind:'pave',rect:[-6.92,11.4,9.42,1.5]},{kind:'turf',rect:[2.5,8.6,10.87,5.36]}],
+  areas:[{kind:'concrete',rect:[-6.92,-0.99,6.72,10.6]},{kind:'pave',rect:[-6.92,11.4,9.42,1.5]},{kind:'pave',rect:[-6.92,12.9,3.92,1.06]},{kind:'turf',rect:[2.5,8.6,10.87,5.36]}],
   cars:[{x:-6.6,y:1.15,w:4.9,h:1.95,front:'w'},{x:-6.6,y:3.8,w:4.9,h:1.95,front:'w'},{x:-6.6,y:6.75,w:4.9,h:1.95,front:'w'}],
-  fences:[[13.37,-0.99,13.37,13.96]],
-  carports:[{x:-6.75,y:0.55,w:5.55,h:8.8,ht:2.5}],
+  fences:[],
+  carports:[{x:-6.75,y:0.55,w:5.55,h:8.8,ht:2.4,style:'sc'}],
   steps:[{x:-1.66,y:5.8,w:0.66,h:1.4,dir:'w',top:0.25,n:2},{x:8.3,y:10.5,w:2.9,h:0.38,dir:'s',top:0.45,n:1,mat:'deck'}],
-  ramps:[{x:0.3,y:7.5,w:2,h:4,dir:'s',top:0.25}],
-  screens:[{x1:-6.92,y1:13.96,x2:13.37,y2:13.96,h:1.3,base:0.4},
-   {x1:2.6,y1:8.75,x2:2.6,y2:10.75,h:1.8},{x1:3.15,y1:10.35,x2:3.15,y2:12.35,h:1.8},{x1:2.6,y1:11.95,x2:2.6,y2:13.8,h:1.8}],
-  gate:{x:-6.55,y:13.35,face:'w'},
+  ramps:[{x:0.3,y:7.5,w:2,h:4,dir:'s',top:0.25,rail:true}],
+  screens:[{x1:-3,y1:13.96,x2:2.5,y2:13.96,h:1.2,base:0.4,style:'wood'},{x1:2.5,y1:13.96,x2:13.37,y2:13.96,h:1.8,base:0.4,style:'wood'},
+   {x1:13.37,y1:8.6,x2:13.37,y2:13.96,h:1.8,base:0.4,style:'wood'},{x1:13.37,y1:-0.99,x2:13.37,y2:8.6,h:1.2,base:0.4,style:'wood'},
+   {x1:2.7,y1:8.75,x2:2.7,y2:11.2,h:1.8,base:0,style:'wood'},{x1:3.3,y1:10.7,x2:3.3,y2:13.9,h:1.8,base:0,style:'wood'}],
+  gate:{x:-5.35,y:10.95,face:'s',style:'wall',w:2.8},
   houses:[{x:-5.5,y:15.2,w:12.5,h:6,ht:7,roof:'gable'},{x:15,y:1,w:8,h:7,ht:6.8,roof:'gable'},
    {x:-4.5,y:-14,w:9,h:7,ht:8.5,roof:'flat'},{x:6.5,y:-13.5,w:8,h:6.5,ht:6.8,roof:'gable'},
    {x:-23,y:-1,w:7.5,h:7,ht:6.8,roof:'gable'},{x:-23,y:8,w:7.5,h:7,ht:6.8,roof:'gable'}],
@@ -575,14 +576,14 @@ function normSite(s){ // lot, roads, paving, cars and fences around the house (g
     cars:arr(s.cars,c=>{const q=c&&R4([c.x,c.y,c.w,c.h]);return q?{x:q[0],y:q[1],w:q[2],h:q[3],front:['n','s','e','w'].includes(c.front)?c.front:'w'}:null;}),
     fences:arr(s.fences,f=>R4(f)),
     trees:arr(s.trees,t=>Array.isArray(t)&&t.length===2&&t.every(v=>Number.isFinite(+v))?t.map(Number):null),
-    carports:arr(s.carports,c=>{const q=c&&R4([c.x,c.y,c.w,c.h]);return q?{x:q[0],y:q[1],w:q[2],h:q[3],ht:clamp(num(c.ht,2.5),2,3.2)}:null;}),
+    carports:arr(s.carports,c=>{const q=c&&R4([c.x,c.y,c.w,c.h]);return q?{x:q[0],y:q[1],w:q[2],h:q[3],ht:clamp(num(c.ht,2.5),2,3.2),style:c.style==='sc'?'sc':'poly'}:null;}),
     steps:arr(s.steps,c=>{const q=c&&R4([c.x,c.y,c.w,c.h]);return q&&'nsew'.includes(c.dir)?{x:q[0],y:q[1],w:q[2],h:q[3],dir:c.dir,top:clamp(num(c.top,0.25),0.05,1.2),n:clamp(Math.round(num(c.n,2)),1,8),mat:c.mat==='deck'?'deck':'genkan'}:null;}),
-    ramps:arr(s.ramps,c=>{const q=c&&R4([c.x,c.y,c.w,c.h]);return q&&'nsew'.includes(c.dir)?{x:q[0],y:q[1],w:q[2],h:q[3],dir:c.dir,top:clamp(num(c.top,0.25),0.02,1.2)}:null;}),
+    ramps:arr(s.ramps,c=>{const q=c&&R4([c.x,c.y,c.w,c.h]);return q&&'nsew'.includes(c.dir)?{x:q[0],y:q[1],w:q[2],h:q[3],dir:c.dir,top:clamp(num(c.top,0.25),0.02,1.2),rail:!!c.rail}:null;}),
     screens:arr(s.screens,c=>{const q=c&&R4([c.x1,c.y1,c.x2,c.y2]);return q?{x1:q[0],y1:q[1],x2:q[2],y2:q[3],h:clamp(num(c.h,1.8),0.5,2.5),base:clamp(num(c.base,0),0,1),style:SCREEN_ST.some(x=>x.k===c.style)?c.style:'wood'}:null;}),
     houses:arr(s.houses,c=>{const q=c&&R4([c.x,c.y,c.w,c.h]);return q?{x:q[0],y:q[1],w:q[2],h:q[3],ht:clamp(num(c.ht,6.5),2.5,12),roof:c.roof==='flat'?'flat':'gable'}:null;}),
     units:arr(s.units,c=>c&&Number.isFinite(+c.x)&&Number.isFinite(+c.y)?{x:+c.x,y:+c.y,face:'nsew'.includes(c.face)?c.face:'s'}:null),
     aerial:s.aerial&&['cx','cy','w','aspect','rot'].every(k=>Number.isFinite(+s.aerial[k]))&&+s.aerial.w>0?{cx:+s.aerial.cx,cy:+s.aerial.cy,w:+s.aerial.w,aspect:clamp(+s.aerial.aspect,0.1,10),rot:+s.aerial.rot,op:clamp(num(s.aerial.op,0.9),0.2,1)}:null,
-    gate:s.gate&&Number.isFinite(+s.gate.x)&&Number.isFinite(+s.gate.y)?{x:+s.gate.x,y:+s.gate.y,face:'nsew'.includes(s.gate.face)?s.gate.face:'w'}:null};
+    gate:s.gate&&Number.isFinite(+s.gate.x)&&Number.isFinite(+s.gate.y)?{x:+s.gate.x,y:+s.gate.y,face:'nsew'.includes(s.gate.face)?s.gate.face:'w',style:s.gate.style==='wall'?'wall':'pillar',w:clamp(num(s.gate.w,2.8),1.2,6)}:null};
 }
 function exportPlan(P){
   return {name:P.name,module:P.module,north:P.north,notes:P.notes||undefined,site:P.site||undefined,floors:P.floors.map((F,i)=>({level:i+1,
@@ -852,6 +853,12 @@ function texTurf(){
   for(let i=0;i<9000;i++){const x=r()*W,y=r()*H,l=3+r()*6,a=-1.2+r()*0.6;g.strokeStyle='rgba('+((70+r()*50)|0)+','+((140+r()*50)|0)+','+((40+r()*30)|0)+','+(0.35+r()*0.4)+')';g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}
   grain(g,W,H,10,r);return{c,sx:2,sy:2};
 }
+function texArtWall(){
+  const W=512,H=512,c=mkc(W,H),g=c.getContext('2d'),r=rng(23);g.fillStyle='#DCD5C8';g.fillRect(0,0,W,H);
+  for(let i=0;i<9000;i++){const x=r()*W,y=r()*H,v=(r()*40-20)|0;g.fillStyle='rgba('+(200+v)+','+(192+v)+','+(178+v)+','+(0.25+r()*0.35)+')';g.fillRect(x,y,1+r()*3,1+r()*2);}
+  for(let i=0;i<60;i++){const y=r()*H;g.strokeStyle='rgba(150,140,125,.12)';g.lineWidth=1+r()*2;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(W*0.3,y+r()*14-7,W*0.7,y+r()*14-7,W,y+r()*6-3);g.stroke();}
+  return{c,sx:1.2,sy:1.2};
+}
 function texHedge(){
   const W=256,H=256,c=mkc(W,H),g=c.getContext('2d'),r=rng(17);g.fillStyle='#3F6A30';g.fillRect(0,0,W,H);
   for(let i=0;i<2200;i++){const x=r()*W,y=r()*H,rad=2+r()*5;g.fillStyle='rgba('+((40+r()*50)|0)+','+((90+r()*60)|0)+','+((30+r()*30)|0)+','+(0.35+r()*0.4)+')';g.beginPath();g.ellipse(x,y,rad,rad*0.6,r()*3,0,6.283);g.fill();}
@@ -930,6 +937,8 @@ function styleMat(k,m){
     case'cpRoof':plain('#A9B3B6',0.25);break;
     case'nbWall':map(ttex('nbw',()=>texPlain('#D6D1C7',10)));m.roughness=0.9;break;
     case'nbRoof':plain('#5E6266',0.7);break;
+    case'artWall':map(ttex('artw',texArtWall));m.roughness=0.95;break;
+    case'cpSoffit':plain('#C9CBCC',0.6);break;
     case'gateWall':map(ttex('gw',()=>texPlain('#5A5651',14)));m.roughness=0.9;break;
     case'pave':map(ttex('pave',texPave));m.roughness=0.95;break;
     case'trunk':plain('#6A5442',0.9);break;
@@ -1714,6 +1723,10 @@ function buildExterior(ctx,site){
     const T=[P(q[0],q[1]),P(q[2],q[1]),P(q[2],q[3]),P(q[0],q[3])];polyQ(B,key,T,[0,1,0]);
     const sides=[[0,1,[0,0,-1]],[1,2,[1,0,0]],[2,3,[0,0,1]],[3,0,[-1,0,0]]];
     for(const [i,j,o] of sides){const a=T[i],b=T[j];if(a[1]<0.01&&b[1]<0.01)continue;polyQ(B,'concrete',[a,b,[b[0],0,b[2]],[a[0],0,a[2]]],o);}
+    if(r.rail){const alongZ=r.dir==='n'||r.dir==='s',L=alongZ?q[3]-q[1]:q[2]-q[0],sx=alongZ?q[2]-0.08:0,sz=alongZ?0:q[3]-0.08,rk=allF('cpFrame');
+      const P2=t=>alongZ?[sx,q[1]+t]:[q[0]+t,sz];
+      for(let t=0.1;t<=L-0.05;t+=Math.max(0.6,(L-0.2)/Math.max(1,Math.round((L-0.2)/1.4)))){const [x,z]=P2(t),y=f(x,z)||0;B.box(x-0.02,y,z-0.02,x+0.02,y+0.85,z+0.02,rk);}
+      for(let t=0;t<L;t+=0.25){const [x,z]=P2(t),[x2,z2]=P2(Math.min(L,t+0.25)),y=(f(x,z)||0)+0.85;B.box(Math.min(x,x2)-0.02,y-0.02,Math.min(z,z2)-0.02,Math.max(x,x2)+0.02,y+0.02,Math.max(z,z2)+0.02,rk);}}
     ctx.ground.push(f);}
   for(const c of site.carports||[]){const q=m([c.x,c.y,c.w,c.h]),H=c.ht||2.5,p=0.09,fk={px:'cpFrame',nx:'cpFrame',py:'cpFrame',ny:'cpFrame',pz:'cpFrame',nz:'cpFrame'};
     const alongZ=q[3]-q[1]>q[2]-q[0],posts=[];
@@ -1723,12 +1736,14 @@ function buildExterior(ctx,site){
       else{const x=q[0]+0.12+t*(q[2]-q[0]-0.24);posts.push([x,q[3]-0.25]);if(i===0||i===nMid+1)posts.push([x,q[1]+0.25]);}}
     for(const [x,z] of posts){B.box(x-p/2,0,z-p/2,x+p/2,H,z+p/2,fk);ctx.coll.push({x0:x-p/2,x1:x+p/2,z0:z-p/2,z1:z+p/2,y0:0,y1:H});}
     // beams on the post lines, rafters across, translucent roof
-    if(alongZ){for(const x of[q[0]+0.25,q[2]-0.25])B.box(x-0.06,H-0.16,q[1],x+0.06,H,q[3],fk);
+    if(c.style==='sc'){}
+    else if(alongZ){for(const x of[q[0]+0.25,q[2]-0.25])B.box(x-0.06,H-0.16,q[1],x+0.06,H,q[3],fk);
       for(let z=q[1];z<=q[3]+1e-6;z+=0.9)B.box(q[0],H,Math.min(z,q[3]-0.05),q[2],H+0.07,Math.min(z,q[3]-0.05)+0.05,fk);
       B.box(q[0]-0.03,H-0.05,q[1]-0.03,q[0]+0.02,H+0.09,q[3]+0.03,fk);B.box(q[2]-0.02,H-0.05,q[1]-0.03,q[2]+0.03,H+0.09,q[3]+0.03,fk);}
     else{for(const z of[q[1]+0.25,q[3]-0.25])B.box(q[0],H-0.16,z-0.06,q[2],H,z+0.06,fk);
       for(let x=q[0];x<=q[2]+1e-6;x+=0.9)B.box(Math.min(x,q[2]-0.05),H,q[1],Math.min(x,q[2]-0.05)+0.05,H+0.07,q[3],fk);}
-    B.box(q[0],H+0.07,q[1],q[2],H+0.082,q[3],{py:'cpRoof',ny:'cpRoof'});}
+    if(c.style==='sc'){B.box(q[0]-0.05,H,q[1]-0.05,q[2]+0.05,H+0.13,q[3]+0.05,fk);B.box(q[0]+0.3,H-0.012,q[1]+0.3,q[2]-0.3,H,q[3]-0.3,allF('cpSoffit'));}
+    else B.box(q[0],H+0.07,q[1],q[2],H+0.082,q[3],{py:'cpRoof',ny:'cpRoof'});}
   for(const s of site.screens||[]){const [x1,z1,x2,z2]=[s.x1*k,s.y1*k,s.x2*k,s.y2*k],h=s.h||1.8,b=s.base||0,hz=Math.abs(z2-z1)<Math.abs(x2-x1),t=0.035,st=s.style||'wood';
     const a0=hz?Math.min(x1,x2):Math.min(z1,z2),a1=hz?Math.max(x1,x2):Math.max(z1,z2),w=hz?z1:x1;
     const bx=(u0,u1,y0,y1,th,f)=>hz?B.box(u0,y0,w-th/2,u1,y1,w+th/2,f):B.box(w-th/2,y0,u0,w+th/2,y1,u1,f);
@@ -1741,7 +1756,18 @@ function buildExterior(ctx,site){
     else if(st==='frost'){bx(a0+0.03,a1-0.03,b+0.03,h-0.03,0.012,allF('frost'));bx(a0,a1,h-0.04,h,0.05,fk);bx(a0,a1,b,b+0.04,0.05,fk);posts();}
     else{bx(a0+0.03,a1-0.03,b+0.03,h,t,allF({wood:'slat',light:'slat_light',black:'slat_black',white:'slat_white'}[st]||'slat'));posts();}
     ctx.coll.push(hz?{x0:a0,x1:a1,z0:w-0.06,z1:w+0.06,y0:0,y1:h}:{x0:w-0.06,x1:w+0.06,z0:a0,z1:a1,y0:0,y1:h});}
-  const g=site.gate;if(g){ // gate pillar with nameplate, post box, intercom and light
+  const g=site.gate;if(g&&g.style==='wall'){ // design wall: textured wall with a slit, wood slat accent, nameplate, post box, intercom, lights
+    const face=g.face||'w',wv={w:[-1,0],e:[1,0],n:[0,-1],s:[0,1]}[face],cx=g.x*k,cz=g.y*k,W=g.w||2.8,D=0.2,H=1.7;
+    const grp=new THREE.Group();grp.position.set(cx,0,cz);grp.rotation.y=Math.atan2(wv[0],wv[1]);houseG.add(grp);
+    const F=fxB(grp),sl=W*0.18;
+    F.bx('artWall',-W/2,0,-D/2,sl-0.06,H,D/2);F.bx('artWall',sl+0.06,0,-D/2,W/2,H-0.25,D/2);F.bx('cooktop',sl-0.06,0,-D/2+0.03,sl+0.06,H-0.1,D/2-0.03);
+    F.bx('slat',sl+0.2,0.15,D/2,W/2-0.12,H-0.4,D/2+0.02);
+    F.bx('chrome',-W/2+0.25,1.15,D/2,-W/2+0.75,1.3,D/2+0.012);F.bx('cooktop',-W/2+0.3,1.19,D/2+0.012,-W/2+0.7,1.26,D/2+0.014);
+    F.bx('cooktop',-W/2+0.25,0.55,D/2,-W/2+0.75,0.95,D/2+0.025);F.bx('chrome',-W/2+0.3,0.85,D/2+0.025,-W/2+0.7,0.87,D/2+0.028);
+    F.bx('cooktop',-W/2+0.92,1.1,D/2,-W/2+1.04,1.26,D/2+0.02);
+    F.bx('porcelain',-W/2+0.3,H-0.08,D/2,-W/2+0.7,H-0.03,D/2+0.05);F.bx('porcelain',sl+0.5,0.02,D/2,sl+0.8,0.08,D/2+0.06);
+    const hw=W/2+0.05,hd=0.15,rot=Math.abs(wv[0])>0;ctx.coll.push(rot?{x0:cx-hd,x1:cx+hd,z0:cz-hw,z1:cz+hw,y0:0,y1:H}:{x0:cx-hw,x1:cx+hw,z0:cz-hd,z1:cz+hd,y0:0,y1:H});}
+  else if(g){ // gate pillar with nameplate, post box, intercom and light
     const face=g.face||'w',wv={w:[-1,0],e:[1,0],n:[0,-1],s:[0,1]}[face],cx=g.x*k,cz=g.y*k,W=1.0,D=0.22,H=1.45;
     const grp=new THREE.Group();grp.position.set(cx,0,cz);grp.rotation.y=Math.atan2(wv[0],wv[1]);houseG.add(grp); // local +z = front
     const F=fxB(grp);F.bx('gateWall',-W/2,0,-D/2,W/2,H,D/2);F.bx('cpFrame',-W/2-0.01,H,-D/2-0.01,W/2+0.01,H+0.04,D/2+0.01);
@@ -1955,7 +1981,7 @@ function resize3d(){
 let extEdit=false,drag3=null,selBox=null,handleG=null,RAY3=null;const HANDLE_Y=0.2;
 function siteBounds(A,o){const k=model.mod;
   if(A==='screens'||A==='fences'){const E=lineEnds(A,o).map(p=>[p[0]*k,p[1]*k]);return[Math.min(E[0][0],E[1][0])-0.2,0,Math.min(E[0][1],E[1][1])-0.2,Math.max(E[0][0],E[1][0])+0.2,A==='fences'?0.7:o.h+0.1,Math.max(E[0][1],E[1][1])+0.2];}
-  if(A==='gate')return[o.x*k-0.6,0,o.y*k-0.6,o.x*k+0.6,1.52,o.y*k+0.6];
+  if(A==='gate'){const hw=(o.style==='wall'?(o.w||2.8)/2:0.5)+0.12,hz=o.face==='n'||o.face==='s',a=hz?hw:0.3,b=hz?0.3:hw;return[o.x*k-a,0,o.y*k-b,o.x*k+a,o.style==='wall'?1.8:1.55,o.y*k+b];}
   if(A==='trees')return[o[0]*k-0.9,0,o[1]*k-0.9,o[0]*k+0.9,3.6,o[1]*k+0.9];
   if(A==='units')return[o.x*k-0.5,0,o.y*k-0.5,o.x*k+0.5,0.75,o.y*k+0.5];
   if(A==='aerial')return null;
@@ -1991,9 +2017,9 @@ function extPanelHTML(){ // compact one-line toolbar for the 3D screen, so the m
   const o=siteItem(s,sel);if(!o)return null;const A=sel.arr,m=v=>(Math.round(v*plan.module/100)/10).toFixed(1)+'m';let info='';const btn=[];
   if(A==='aerial')return'<div class="xr"><span class="xt">選択中：航空写真</span><button type="button" class="xb" data-a="aedit">2D図面で位置合わせ</button><button type="button" class="xb" data-a="aload">入れ替える</button><button type="button" class="xb danger" data-a="sdel">外す</button>'+X+'</div>';const B=(a,l)=>btn.push('<button type="button" class="xb" data-a="'+a+'">'+l+'</button>');
   if(A==='screens'||A==='fences'){const E=lineEnds(A,o);info=m(Math.hypot(E[1][0]-E[0][0],E[1][1]-E[0][1]))+'・高'+(A==='screens'?o.h.toFixed(1):'0.6')+'m';B('srot','↻');if(A==='screens'){B('hup','▲高く');B('hdn','▼低く');}B('salign','一列に揃える');}
-  else if(A==='gate'||A==='units'){B('srot','↻');}
+  else if(A==='gate'||A==='units'){B('srot','↻');if(A==='gate')B('gstyle',o.style==='wall'?'門柱に':'ウォールに');}
   else if(A==='houses'){info=m(o.w)+'×'+m(o.h)+'・高'+o.ht.toFixed(1)+'m';B('srot','↻');B('hstory',o.ht>5?'平屋に':'2階建てに');B('hroof',o.roof==='gable'?'平屋根':'三角屋根');B('hup','▲');B('hdn','▼');}
-  else if(o.w!=null){info=m(o.w)+'×'+m(o.h);B('srot','↻');if(A==='carports'||A==='ramps'){B('hup','▲高く');B('hdn','▼低く');}if(A==='steps'){info+='・'+o.n+'段';B('nup','段＋');B('ndn','段−');}}
+  else if(o.w!=null){info=m(o.w)+'×'+m(o.h);B('srot','↻');if(A==='carports'||A==='ramps'){B('hup','▲高く');B('hdn','▼低く');}if(A==='carports')B('cpstyle',o.style==='sc'?'半透明屋根':'アルミ屋根');if(A==='ramps')B('rrail',o.rail?'手すり外す':'手すり');if(A==='steps'){info+='・'+o.n+'段';B('nup','段＋');B('ndn','段−');}}
   if(A!=='gate')B('sdup','複製');
   let sw='';if(A==='screens'){const cur=o.style||'wood';sw='<div class="xr"><span class="xi">'+(SCREEN_ST.find(x=>x.k===cur)||SCREEN_ST[0]).n+'</span>'+SCREEN_ST.map(x=>'<button type="button" class="sw" data-a="sstyle" data-v="'+x.k+'" title="'+x.n+'" aria-label="'+x.n+'" aria-pressed="'+(cur===x.k)+'" style="background:'+x.c+'"></button>').join('')+'</div>';}
   return'<div class="xr"><span class="xt">選択中：'+EXT_L[A]+'</span>'+(info?'<span class="xi">'+info+'</span>':'')+btn.join('')+'<button type="button" class="xb danger" data-a="sdel">削除</button>'+X+'</div>'+sw;
@@ -2112,6 +2138,13 @@ function load(){
   if(o&&o.S)S=Object.assign({},DEF,o.S);
   try{if(o&&o.plan&&o.ver===PLAN_VER)plan=normPlan(o.plan);}catch(e){plan=null;}
   if(!plan){plan=normPlan(SAMPLE);if(SAMPLE.roofHint)Object.assign(S,SAMPLE.roofHint);}
+  try{if(plan.site&&plan.name===SAMPLE.name&&localStorage.getItem('madori-ext-v2')&&!localStorage.getItem('madori-ext-v3')){const st=plan.site,ss=normSite(SAMPLE.site);
+    if(st.gate&&st.gate.style==='wall'&&Math.abs(st.gate.y-13.5)<0.3)st.gate=ss.gate;
+    for(const f of st.screens||[]){if(Math.abs(f.y1-13.96)<0.05&&Math.abs(f.y2-13.96)<0.05){if(f.x1<-3&&f.x2>-3)f.x1=-3;else if(f.x2<-3&&f.x1>-3)f.x2=-3;}}
+    st.screens=(st.screens||[]).filter(f=>!(Math.abs(f.y1-13.96)<0.05&&Math.max(f.x1,f.x2)<=-3));
+    if(!(st.areas||[]).some(a=>a.kind==='pave'&&a.rect[1]>12.8))(st.areas=st.areas||[]).push({kind:'pave',rect:[-6.92,12.9,3.92,1.06]});
+    localStorage.setItem('madori-ext-v3','1');}}catch(e){}
+  try{if(plan.site&&plan.name===SAMPLE.name&&!localStorage.getItem('madori-ext-v2')){const ss=normSite(SAMPLE.site);for(const k of['areas','cars','fences','carports','steps','ramps','screens','gate','trees'])plan.site[k]=ss[k];localStorage.setItem('madori-ext-v2','1');localStorage.setItem('madori-ext-v3','1');}}catch(e){}
   try{if(plan.site&&!localStorage.getItem('madori-nb-v1')){const ss=normSite(SAMPLE.site);if(plan.name===SAMPLE.name&&!(plan.site.houses||[]).length){plan.site.houses=ss.houses;plan.site.units=ss.units;}localStorage.setItem('madori-nb-v1','1');}}catch(e){}
 }
 let saveT=0;
@@ -2473,11 +2506,11 @@ function drawSite(g,site,C){ // lot line, roads, paving and cars around the hous
   for(const h of site.houses||[]){const [a,b]=S2(h.x,h.y),[c,d]=S2(h.x+h.w,h.y+h.h);g.save();g.fillStyle='rgba(120,120,125,.28)';g.fillRect(a,b,c-a,d-b);g.strokeStyle='#6E6E74';g.lineWidth=1.5;g.strokeRect(a,b,c-a,d-b);
     g.beginPath();for(let x=a-(d-b);x<c;x+=10){g.moveTo(Math.max(a,x),b+Math.max(0,a-x));g.lineTo(Math.min(c,x+(d-b)),Math.min(d,b+(c-x)));}g.globalAlpha=0.3;g.stroke();g.restore();}
   for(const u of site.units||[]){const [x,y]=S2(u.x,u.y),hz=u.face==='n'||u.face==='s',a=hz?0.88*ed.scale:0.33*ed.scale,b=hz?0.33*ed.scale:0.88*ed.scale;g.fillStyle='#B9BCBF';g.fillRect(x-a/2,y-b/2,a,b);g.strokeStyle='#6E6E74';g.lineWidth=1;g.strokeRect(x-a/2,y-b/2,a,b);}
-  if(site.gate){const [gx,gy]=S2(site.gate.x,site.gate.y),hz=site.gate.face==='n'||site.gate.face==='s',a=hz?14:4,b=hz?4:14;g.fillStyle=C.ink2;g.fillRect(gx-a/2,gy-b/2,a,b);}
+  if(site.gate){const G=site.gate,[gx,gy]=S2(G.x,G.y),hz=G.face==='n'||G.face==='s',L=G.style==='wall'?(G.w||2.8)/plan.module*1000*ed.scale:14,a=hz?L:4,b=hz?4:L;g.fillStyle=C.ink2;g.fillRect(gx-a/2,gy-b/2,a,b);}
   g.fillStyle=C.ink2;g.font='500 12px "Zen Kaku Gothic New","Hiragino Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';
   for(const c of site.carports||[]){const [x,y]=S2(c.x+c.w/2,c.y+0.35);g.fillText('カーポート',x,y);}
   for(const h of site.houses||[]){const [x,y]=S2(h.x+h.w/2,h.y+h.h/2);g.fillText('隣家（'+(h.ht>5?'2階建て':'平屋')+'）',x,y);}
-  if(site.gate){const [gx,gy]=S2(site.gate.x,site.gate.y);g.fillText('門柱',gx+26,gy);}
+  if(site.gate){const [gx,gy]=S2(site.gate.x,site.gate.y),hz=site.gate.face==='n'||site.gate.face==='s';g.fillText(site.gate.style==='wall'?'門まわりの塀':'門柱',gx+(hz?0:30),gy+(hz?-14:0));}
   const vw=g.canvas.width/(window.devicePixelRatio>1?Math.min(2,window.devicePixelRatio):1),vh=g.canvas.height/(window.devicePixelRatio>1?Math.min(2,window.devicePixelRatio):1);
   for(const r of site.roads){const q=R(r.rect),wide=q[2]>q[3];
     const cx=wide?clamp((a+c)/2,q[0]+60,q[0]+q[2]-60):q[0]+q[2]/2,cy=wide?q[1]+q[3]/2:clamp((b+d)/2,q[1]+60,q[1]+q[3]-60);
@@ -2561,7 +2594,7 @@ function extHit(gx,gy){
   let best=null,bd=tol;
   for(const arr of['screens','fences'])(s[arr]||[]).forEach((o,i)=>{const E=lineEnds(arr,o),d=segDist(gx,gy,E[0],E[1]);if(d<bd){bd=d;best={sel:{kind:'site',arr,i},mode:'move'};}});
   if(best)return best;
-  if(s.gate&&Math.hypot(gx-s.gate.x,gy-s.gate.y)<0.7)return{sel:{kind:'site',arr:'gate',i:0},mode:'move'};
+  if(s.gate){const G=s.gate,ew=G.style==='wall'?(G.w||2.8)/plan.module*1000/2:0.5,hz=G.face==='n'||G.face==='s',da=hz?Math.abs(gx-G.x):Math.abs(gy-G.y),dp=hz?Math.abs(gy-G.y):Math.abs(gx-G.x);if(da<ew+0.2&&dp<0.7)return{sel:{kind:'site',arr:'gate',i:0},mode:'move'};}
   for(let i=(s.units||[]).length-1;i>=0;i--){const u=s.units[i];if(Math.hypot(gx-u.x,gy-u.y)<0.55)return{sel:{kind:'site',arr:'units',i},mode:'move'};}
   for(let i=(s.trees||[]).length-1;i>=0;i--){const t=s.trees[i];if(Math.hypot(gx-t[0],gy-t[1])<0.6)return{sel:{kind:'site',arr:'trees',i},mode:'move'};}
   for(const arr of['steps','ramps','carports','houses'])for(let i=(s[arr]||[]).length-1;i>=0;i--){const o=s[arr][i];if(gx>=o.x&&gx<=o.x+o.w&&gy>=o.y&&gy<=o.y+o.h)return{sel:{kind:'site',arr,i},mode:'move'};}
@@ -2628,7 +2661,7 @@ function drawSiteSel(g,site,C){
   if(o){const pa=0.18+0.3*(0.5+0.5*Math.sin(performance.now()*0.006));g.fillStyle='rgba(255,80,60,'+pa.toFixed(3)+')';g.strokeStyle='#FF5A3C';g.lineWidth=2.5;
     const hd=(x,y)=>{g.save();g.fillStyle='#fff';g.beginPath();g.arc(x,y,7,0,6.283);g.fill();g.stroke();g.restore();};
     if(sel.arr==='screens'||sel.arr==='fences'){const E=lineEnds(sel.arr,o),[a,b]=S2(...E[0]),[c,d]=S2(...E[1]);g.save();g.lineWidth=Math.max(9,ed.scale*0.25);g.strokeStyle=g.fillStyle;g.lineCap='round';g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke();g.restore();hd(a,b);hd(c,d);}
-    else if(sel.arr==='gate'){const [x,y]=S2(o.x,o.y),r=Math.max(10,ed.scale*0.6);g.fillRect(x-r,y-r,2*r,2*r);g.strokeRect(x-r,y-r,2*r,2*r);}
+    else if(sel.arr==='gate'){const [x,y]=S2(o.x,o.y),hz=o.face==='n'||o.face==='s',L=(o.style==='wall'?(o.w||2.8)/plan.module*1000/2+0.2:0.6)*ed.scale,r=Math.max(8,ed.scale*0.4),a=hz?L:r,b=hz?r:L;g.fillRect(x-a,y-b,2*a,2*b);g.strokeRect(x-a,y-b,2*a,2*b);}
     else if(sel.arr==='trees'){const [x,y]=S2(o[0],o[1]);g.beginPath();g.arc(x,y,Math.max(8,ed.scale*0.6),0,6.283);g.fill();g.stroke();}
     else if(sel.arr==='units'){const [x,y]=S2(o.x,o.y),r=Math.max(9,ed.scale*0.5);g.fillRect(x-r,y-r,2*r,2*r);g.strokeRect(x-r,y-r,2*r,2*r);}
     else if(sel.arr==='aerial'){const P=aerialCorners(o).map(q=>S2(q[0],q[1])),R=S2(...aerialRotHandle(o)),T=S2((aerialCorners(o)[0][0]+aerialCorners(o)[1][0])/2,(aerialCorners(o)[0][1]+aerialCorners(o)[1][1])/2);
@@ -2643,13 +2676,13 @@ function sitePropsHTML(s){
   const o=siteItem(s,sel);if(!o)return null;const A=sel.arr,m=v=>(Math.round(v*plan.module/100)/10).toFixed(1)+'m';
   let info='',btn=[],styleRow='';const B=(a,l)=>btn.push('<button type="button" class="btn quiet" data-a="'+a+'">'+l+'</button>');
   if(A==='screens'||A==='fences'){const E=lineEnds(A,o);info='長さ '+m(Math.hypot(E[1][0]-E[0][0],E[1][1]-E[0][1]))+'・高さ '+(A==='screens'?o.h.toFixed(1):'0.6')+'m';if(A==='screens'){const cur=o.style||'wood';styleRow='<div class="note">種類：'+(SCREEN_ST.find(x=>x.k===cur)||SCREEN_ST[0]).n+'</div><div class="row" style="flex-wrap:wrap;gap:6px">'+SCREEN_ST.map(x=>'<button type="button" class="btn quiet" data-a="sstyle" data-v="'+x.k+'" title="'+x.n+'" aria-pressed="'+(cur===x.k)+'" style="padding:6px 9px;gap:6px;'+(cur===x.k?'outline:2px solid #FF5A3C;':'')+'"><i style="display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.2);background:'+x.c+'"></i>'+x.n.replace(/（.*）/,'')+'</button>').join('')+'</div>';}B('srot','↻ 向きを変える');if(A==='screens'){B('hup','▲ 高く');B('hdn','▼ 低く');}B('salign','一列に揃える');}
-  else if(A==='gate'){info='幅 1.0m・高さ 1.45m';B('srot','↻ 向きを変える');}
+  else if(A==='gate'){info=o.style==='wall'?'幅 '+(o.w||2.8).toFixed(1)+'m・高さ 1.7m':'幅 1.0m・高さ 1.45m';B('srot','↻ 向きを変える');B('gstyle',o.style==='wall'?'門柱タイプにする':'デザインウォールにする');}
   else if(A==='trees'){info='';}
   else if(A==='units'){info='室外機（幅0.8m）';B('srot','↻ 向きを変える');}
   else if(A==='houses'){info=m(o.w)+'×'+m(o.h)+'・高さ '+o.ht.toFixed(1)+'m';B('srot','↻ 向きを変える');B('hstory',o.ht>5?'平屋にする':'2階建てにする');B('hroof',o.roof==='gable'?'屋根を平らに':'三角屋根に');B('hup','▲ 高く');B('hdn','▼ 低く');}
   else{info=m(o.w)+'×'+m(o.h);B('srot','↻ 向きを変える');
-    if(A==='carports'){info+='・高さ '+o.ht.toFixed(1)+'m';B('hup','▲ 高く');B('hdn','▼ 低く');}
-    if(A==='ramps'){info+='・高低差 '+Math.round(o.top*100)+'cm';B('hup','▲ 高く');B('hdn','▼ 低く');}
+    if(A==='carports'){info+='・高さ '+o.ht.toFixed(1)+'m';B('hup','▲ 高く');B('hdn','▼ 低く');B('cpstyle',o.style==='sc'?'屋根を半透明に':'屋根をアルミに');}
+    if(A==='ramps'){info+='・高低差 '+Math.round(o.top*100)+'cm';B('hup','▲ 高く');B('hdn','▼ 低く');B('rrail',o.rail?'手すりを外す':'手すりを付ける');}
     if(A==='steps'){info+='・'+o.n+'段';B('nup','段を増やす');B('ndn','段を減らす');}}
   if(A!=='gate')B('sdup','複製');
   const how=view.v==='3d'?'押さえたまま動かすと移動、白い丸を動かすと'+(A==='screens'||A==='fences'?'長さ':'大きさ')+'が変わります':'ドラッグで移動、白い丸をドラッグすると'+(A==='screens'||A==='fences'?'長さ':'大きさ')+'が変わります';
@@ -2663,6 +2696,9 @@ function siteAction(a,b){
   if(a==='aedit'){if(view.v!=='2d'){setView('2d');}ed.f=0;ed.tool='ext';$$('#toolSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.t==='ext')));ed.sel={kind:'site',arr:'aerial',i:0};afterPlanChange();renderProps();return true;}
   const o=siteItem(s,sel);if(!o)return false;pushUndo();const A=sel.arr;
   if(A==='aerial'){if(a==='sdel'){s.aerial=null;ed.sel=null;}else if(a==='arl'||a==='arr')o.rot=Math.round((o.rot+(a==='arr'?1:-1))*10)/10;else if(a==='aopd'||a==='aopu')o.op=Math.round(clamp(o.op+(a==='aopu'?0.1:-0.1),0.2,1)*10)/10;afterPlanChange();renderProps();return true;}
+  if(a==='gstyle'){o.style=o.style==='wall'?'pillar':'wall';if(!o.w)o.w=2.8;afterPlanChange();renderProps();return true;}
+  if(a==='cpstyle'){o.style=o.style==='sc'?'poly':'sc';afterPlanChange();renderProps();return true;}
+  if(a==='rrail'){o.rail=!o.rail;afterPlanChange();renderProps();return true;}
   if(a==='hstory'){o.ht=o.ht>5?4:6.5;afterPlanChange();renderProps();return true;}
   if(a==='hroof'){o.roof=o.roof==='gable'?'flat':'gable';afterPlanChange();renderProps();return true;}
   if(a==='sdel'){if(A==='gate')s.gate=null;else s[A].splice(sel.i,1);ed.sel=null;}
